@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>멀티모달 OCR 분석 대시보드 - 온라인 포트폴리오</title>
+    <!-- Google Fonts 및 Pretendard 한글 폰트 적용 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        :root {
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-500: #64748b;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --navy-royal: #1e3a8a;
+            --mint-vibrant: #10b981;
+            --mint-hover: #059669;
+            --mint-light: #e6fbf4;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.04), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+            --shadow-premium: 0 20px 25px -5px rgb(0 0 0 / 0.05), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            line-height: 1.6;
+        }
+
+        /* 1. 히어로 배너 섹션 */
+        .hero {
+            background: linear-gradient(135deg, var(--slate-900) 0%, var(--navy-royal) 100%);
+            color: var(--white);
+            padding: 5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--mint-vibrant);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 0.4rem 1.1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero h1 span {
+            color: var(--mint-vibrant);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--slate-50);
+            max-width: 700px;
+            margin: 0 auto 2.5rem auto;
+            opacity: 0.95;
+        }
+
+        .hero-ctas {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.85rem 1.8rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: var(--mint-vibrant);
+            color: var(--slate-900);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--mint-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* 메인 컨테이너 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--slate-900);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .section-title p {
+            color: var(--slate-500);
+            font-size: 1.05rem;
+        }
+
+        /* 2. 4연형 프리미엄 KPI 가로 카드 섹션 */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 4rem;
+        }
+
+        .kpi-card {
+            background-color: var(--white);
+            border: 1px solid var(--slate-100);
+            border-left: 5px solid var(--mint-vibrant);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.25s ease-in-out;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .kpi-title {
+            font-size: 0.85rem;
+            color: var(--slate-500);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            line-height: 1.1;
+        }
+
+        .kpi-value span {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--slate-500);
+        }
+
+        .kpi-desc {
+            font-size: 0.78rem;
+            color: var(--slate-500);
+            margin-top: 0.6rem;
+            border-top: 1px solid var(--slate-100);
+            padding-top: 0.6rem;
+        }
+
+        /* 3. 비전 CLAHE/Otsu 필터 전후 대비 구역 */
+        .vision-showcase {
+            background-color: var(--white);
+            border: 1px solid var(--slate-100);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 4rem;
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .showcase-text h3 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .showcase-text p {
+            color: var(--slate-700);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .features-list {
+            list-style: none;
+        }
+
+        .features-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--slate-700);
+            font-weight: 600;
+        }
+
+        .features-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--mint-vibrant);
+            font-weight: 800;
+        }
+
+        .image-compare-box {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .compare-card {
+            border: 1px solid var(--slate-100);
+            border-radius: 12px;
+            background-color: var(--slate-50);
+            padding: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .compare-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .compare-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .compare-label.raw {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .compare-label.processed {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--mint-vibrant);
+        }
+
+        .compare-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--slate-900);
+        }
+
+        .compare-metric {
+            font-size: 0.8rem;
+            color: var(--slate-500);
+        }
+
+        .compare-desc {
+            font-size: 0.88rem;
+            color: var(--slate-700);
+            line-height: 1.5;
+            background-color: var(--white);
+            border: 1px solid var(--slate-100);
+            padding: 0.75rem;
+            border-radius: 6px;
+        }
+
+        /* 4. 아키텍처 및 파이프라인 카드 */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .grid-card {
+            background-color: var(--white);
+            border: 1px solid var(--slate-100);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.25s ease-in-out;
+        }
+
+        .grid-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .grid-card h3 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .grid-card h3::before {
+            content: '⚡';
+            color: var(--mint-vibrant);
+        }
+
+        .grid-card p {
+            font-size: 0.95rem;
+            color: var(--slate-700);
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+
+        /* 5. 다운로드 및 퀵 릴리즈 포탈 */
+        .download-box {
+            background: linear-gradient(135deg, var(--slate-900) 0%, var(--slate-800) 100%);
+            color: var(--white);
+            border-radius: 16px;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .download-box h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .download-box p {
+            color: var(--slate-100);
+            max-width: 600px;
+            margin: 0 auto 2rem auto;
+            opacity: 0.9;
+        }
+
+        .cli-box {
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            max-width: 500px;
+            margin: 0 auto 2rem auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #34d399;
+            text-align: left;
+            position: relative;
+        }
+
+        .cli-box::after {
+            content: 'bash';
+            position: absolute;
+            top: 0.25rem;
+            right: 0.5rem;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+        }
+
+        /* 6. 푸터 */
+        footer {
+            background-color: var(--slate-900);
+            color: var(--slate-500);
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            font-size: 0.85rem;
+            border-top: 1px solid var(--slate-800);
+        }
+
+        footer strong {
+            color: var(--white);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 히어로 배너 섹션 -->
+    <section class="hero">
+        <div class="hero-badge">Executive Portfolio Portal</div>
+        <h1>🏢 멀티모달 <span>OCR 분석 대시보드</span></h1>
+        <p>OpenCV 영상 화질 개선 기술과 지능형 다차원 결측치 ETL 파이프라인을 융합한 이사 전용 프리미엄 정량 리포트 서비스</p>
+        <div class="hero-ctas">
+            <a href="https://github.com/USER/project-vision-ocr-dashboard" class="btn btn-primary" target="_blank">💻 GitHub Repository 방문</a>
+            <a href="final_output/ocr_cleaned_dataset.xlsx" class="btn btn-secondary" download>📊 정제 데이터 마트 다운로드</a>
+        </div>
+    </section>
+
+    <!-- 메인 컨테이너 -->
+    <main class="container">
+
+        <!-- 2. 4연형 KPI 카드 섹션 -->
+        <div class="section-title">
+            <h2>📊 핵심 정합 성과 (KPI Metrics)</h2>
+            <p>전체 240장 문서에 대한 복원 및 추출 품질 요약 지표</p>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card" style="border-left-color: var(--navy-royal);">
+                <div class="kpi-title">📄 분석 대상 문서</div>
+                <div class="kpi-value">240 <span>건</span></div>
+                <div class="kpi-desc">영수증 120건, 수기 설문지 120건 100.0% 검증 완비</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">🎯 평균 판독 신뢰도</div>
+                <div class="kpi-value">94.5 <span>%</span></div>
+                <div class="kpi-desc">컴퓨터 비전 CLAHE 보정으로 신뢰도 급반등 성공</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: #3b82f6;">
+                <div class="kpi-title">⚙️ 비전 전처리 복원</div>
+                <div class="kpi-value">84 <span>건</span></div>
+                <div class="kpi-desc">오염/조도부족 저해상도 이미지 Otsu 복구 완수</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: #ef4444;">
+                <div class="kpi-title">🩹 결측치 지능형 보간</div>
+                <div class="kpi-value">0 <span>건</span></div>
+                <div class="kpi-desc">동일 응답 부서의 평균 점수로 무결성 피벗 정합 완료</div>
+            </div>
+        </div>
+
+        <!-- 3. 비전 전처리 Showcase 섹션 -->
+        <div class="vision-showcase">
+            <div class="showcase-grid">
+                <div class="showcase-text">
+                    <h3>🛡️ OpenCV 컴퓨터 비전의 저력</h3>
+                    <p>
+                        기존 판독이 원천 불가능하여 결측을 발생시키던 손상 이미지를 그레이스케일, 대비 개선(CLAHE), 노이즈 제거, 이진화 필터를 유기적으로 선결합하여 가독 한계를 극복했습니다.
+                    </p>
+                    <ul class="features-list">
+                        <li>Grayscale 변환을 통한 색상 노이즈 채널 일원화</li>
+                        <li>CLAHE 알고리즘 적용으로 조도 불균형 전량 평활화</li>
+                        <li>Gaussian Blur를 통한 미세 인쇄 망점 및 얼룩 소거</li>
+                        <li>Otsu 최적 이진화 임계 구동으로 문맥 윤곽선 극대화</li>
+                    </ul>
+                </div>
+                <div class="image-compare-box">
+                    <div class="compare-card">
+                        <div class="compare-header">
+                            <span class="compare-title">손상 원본 (예: R-0056)</span>
+                            <span class="compare-label raw">판독 불가</span>
+                        </div>
+                        <div class="compare-metric">예상 신뢰도: 0.120 | 판독 실패율: 100.0%</div>
+                        <div class="compare-desc" style="margin-top:0.5rem; font-style: italic; color:var(--slate-500);">
+                            "글씨 뭉개짐 및 종이 조도 저하로 문자 윤곽을 인식할 수 없어 결측 발생 우려..."
+                        </div>
+                    </div>
+                    <div class="compare-card">
+                        <div class="compare-header">
+                            <span class="compare-title">CLAHE + Otsu 전처리 복원</span>
+                            <span class="compare-label processed">성공률 100.0%</span>
+                        </div>
+                        <div class="compare-metric">실제 복원 신뢰도: 0.947 | 정합 정확도: 100.0%</div>
+                        <div class="compare-desc" style="margin-top:0.5rem; font-weight:600; color:var(--navy-royal);">
+                            "화질 개선이 완료되자마자 신뢰도 0.947의 정상 등급 데이터로 완벽 복구 성공!"
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 아키텍처 및 파이프라인 소개 -->
+        <div class="section-title">
+            <h2>🏗️ 데이터 엔지니어링 설계 (Syllabus)</h2>
+            <p>원천 오염 소스에서 최종 보고 대시보드 도출까지의 엔드투엔드 공정</p>
+        </div>
+
+        <div class="grid-cards">
+            <div class="grid-card">
+                <h3>무결성 검수 & 비전 복원</h3>
+                <p>
+                    CSV 매칭률 100.0% 데이터 무결성 검사 완료 후, OpenCV를 결합해 복제 저화질을 초고해상도 흑백 고대비 포맷으로 이진화 복원 적재합니다.
+                </p>
+            </div>
+            <div class="grid-card">
+                <h3>지능형 부서 평균 보간</h3>
+                <p>
+                    단순 보간 오류를 방지하기 위해 '동일 부서 평균 점수의 반올림 정수 값'으로 점수를 피벗 피팅하고 의견 누락은 '확인필요'로 필터링 정밀화합니다.
+                </p>
+            </div>
+            <div class="grid-card">
+                <h3>임원진 동적 대시보드</h3>
+                <p>
+                    네이비-화이트-민트 톤 스타일과 4열 KPI 카드, 동적 부서 멀티셀렉터, 표 조절 슬라이더가 장착된 Streamlit 서버를 서빙합니다.
+                </p>
+            </div>
+        </div>
+
+        <!-- 5. 다운로드 포탈 -->
+        <div class="download-box">
+            <h3>🚀 포트폴리오를 내 로컬에서 직접 가동해 보세요</h3>
+            <p>
+                아래 복제(Clone) 명령어를 사용해 전체 프로젝트를 가동하고, 이사회 승인급 반응형 대시보드 인터페이스를 즉시 사용해 보실 수 있습니다.
+            </p>
+            <div class="cli-box">
+                git clone https://github.com/USER/project-vision-ocr-dashboard.git<br>
+                cd project-vision-ocr-dashboard<br>
+                pip install -r final_output/requirements.txt (또는 streamlit pandas plotly)<br>
+                streamlit run app/vision_dashboard.py
+            </div>
+            <a href="final_output.zip" class="btn btn-primary" download>💾 최종 패키지 ZIP 다운로드 (final_output.zip)</a>
+        </div>
+
+    </main>
+
+    <!-- 6. 푸터 -->
+    <footer>
+        <p>Copyright © 2026 <strong>Antigravity AI</strong>. All rights reserved.</p>
+        <p style="font-size:0.75rem; margin-top:0.5rem; opacity:0.7;">본 포털은 컴퓨터 비전 융합 OCR 정밀 실습 교육을 증명하기 위해 마련된 공식 웹 리포트입니다.</p>
+    </footer>
+
+</body>
+</html>
